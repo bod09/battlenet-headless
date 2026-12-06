@@ -35,7 +35,7 @@ Tested with World of Warcraft at 1080p and 60 fps on an Intel Arc B580.
 
 [Selkies](https://github.com/selkies-project/selkies) streams a desktop to the browser, on linuxserver's [baseimage-selkies](https://github.com/linuxserver/docker-baseimage-selkies). [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) runs Battle.net and the games in that desktop. Battle.net and the games run unmodified, the way they do for people who play on a Linux desktop through Wine or Proton.
 
-[Development](docs/development.md) describes every part, the files in this repository and how updates are handled. [Findings](docs/findings.md) records what was learned on the way and how each thing was tested.
+[Development](docs/development.md) describes every part, the files in this repository and how updates are handled. [Findings](docs/findings.md) records what was learned on the way and how each thing was tested. [Workarounds](docs/workarounds.md) lists the fixes carried for other projects' problems and their upstream reports.
 
 ## Not affiliated with Blizzard
 

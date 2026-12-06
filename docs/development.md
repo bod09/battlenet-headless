@@ -66,7 +66,7 @@ Not in the image: WowUp CF (GPL-3.0) is downloaded at first start, Nvidia's libr
 - `root/opt/bnet/mklnk.py`: writes a Windows shortcut file, for the WowUp Start menu entry.
 - `root/opt/bnet/wowup-window.py`: stores a window size for WowUp in its preferences.
 - `compose.yaml`: the Docker Compose setup, with every setting in it.
-- `docs/`: setup guides, and the findings from development.
+- `docs/`: setup guides, the findings from development, and [workarounds.md](workarounds.md): every fix carried for another project's problem, with its upstream report.
 - `.github/workflows/build.yml`: builds the image, pushes it from `main`, and makes a release from a version tag.
 - `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `SECURITY.md`: the forms for issues and pull requests, and where to report a security problem.
 - `AGENTS.md`: the short version of this page for coding agents.

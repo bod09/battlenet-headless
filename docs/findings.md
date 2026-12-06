@@ -1,6 +1,6 @@
 # Findings
 
-What was found while building this, with how each thing was tested. Setup instructions are in the other files of this folder.
+What was found while building this, with how each thing was tested. Setup instructions are in the other files of this folder. The fixes this image carries for other projects' problems, with their upstream reports, are listed in [workarounds.md](workarounds.md).
 
 Tested on a Radeon iGPU with rootless Podman, and with WoW Forever on an Intel Arc B580 (1080p at 60 fps, encoded on the GPU, sound working). Not yet tested: gamepads.
 

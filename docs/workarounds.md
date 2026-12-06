@@ -1,0 +1,48 @@
+# Workarounds
+
+Everything this image carries to get around a problem in a part it is built from. Each one is extra code to keep working, so each has a reason, a place, a report where one exists, and a way to tell when it can go.
+
+[findings.md](findings.md) has the full story of each and how it was tested. This page is the list to check when a part is updated.
+
+## Reported upstream
+
+When a report is closed, retest without the workaround and remove it if the problem is gone.
+
+| Workaround | Where | Problem in | Report |
+| --- | --- | --- | --- |
+| Drops the page's cursor-drawing requests during the image's own mouse captures, which otherwise restart the video encoder and corrupt a few frames at the end of each camera drag. | `bnet-input.js` | Selkies | [selkies#695](https://github.com/selkies-project/selkies/issues/695) |
+| Watches the Wayland clipboard and takes over the X11 clipboard with each new text, so Wine stops pasting old text after a Windows program has copied something itself. | `clipboard-to-wine.sh` | Selkies | [selkies#696](https://github.com/selkies-project/selkies/issues/696) |
+| Makes the page's hidden text field read-only on computers with a mouse, so the local desktop's text helpers do not swallow held keys (A, S and D with KDE's Plasma Keyboard). | `bnet-input.js` | Selkies | [selkies#697](https://github.com/selkies-project/selkies/issues/697) |
+| Hands the foreground from Wine's taskbar to the top program window, so World of Warcraft logs in without being clicked first. | `tools/bnet-session.c` | Wine | [WineHQ 60941](https://bugs.winehq.org/show_bug.cgi?id=60941) |
+
+## Not reported
+
+No report exists for these. Some are worth one; the last column says what would let the workaround go.
+
+| Workaround | Where | Problem in | Can go when |
+| --- | --- | --- | --- |
+| Sends the local clipboard while the stream's tab is in front, not only when the browser window regains focus. | `bnet-clipboard.js` | Selkies | A copy made in another tab of the same window arrives without it, and five pastes in a row are current. |
+| Keeps held keys down when a mouse capture ends. The page releases every key at that moment, so walking stopped after each camera drag. | `bnet-input.js` | Selkies | W held through a camera drag stays down without it. |
+| Sends every scroll as whole wheel steps. The page guesses wheel or touchpad and a wheel taken for a touchpad reaches the game as a fraction of a step. | `bnet-input.js` | Selkies | The wheel works every time in game without it. |
+| Captures the mouse by itself while a button is held and the game has hidden its cursor. The page's gaming mode does the same but only by hand. | `bnet-input.js` | Selkies (missing feature) | The page offers this itself. |
+| Runs everything in one Wine virtual desktop the size of the stream. The window manager maximises every window, which breaks Battle.net's fixed-size windows, and `SELKIES_WM_MAXIMIZE=false` had no effect. | `start.sh` | Selkies | Battle.net's windows keep their size without the virtual desktop. This also fixes the stream size, so removing it is a larger change. |
+| Wayland mode (`PIXELFLUX_WAYLAND=true`). With the base image's default X server Battle.net's login page draws blank. | `Dockerfile` | base image (Xvfb) | Battle.net draws correctly on the default. |
+| Links Nvidia's GBM backend into the folder this image's libgbm reads. The toolkit puts it where the host's distribution keeps it, and without it the session draws in software. | `10-nvidia.sh` | Nvidia Container Toolkit with a host and image of different distributions | The session draws on the Nvidia GPU from a Fedora host without the link. |
+| Passes the whole `/dev/dri` in and picks the GPU by PCI address, removing the other GPUs' nodes. A single node passed in under another name loses hardware encoding. | `10-select-gpu.sh` | pixelflux and libva (identify the device by its kernel name) | A renamed node encodes on the GPU. The setting stays useful either way. |
+| Keeps a window-less program running as the last one in the Wine desktop, so the desktop does not close when Battle.net has exited and the game quits. | `tools/bnet-session.c` | Wine (by design: a virtual desktop closes with its last program) | Not expected to change. |
+| Unpacks WowUp from its installer with 7-Zip, writes its shortcuts, and does its updates. The installer exits under Wine without installing, and the app's own updater uses the same installer. | `start.sh`, `mklnk.py` | WowUp installer under Wine | The installer installs under Wine. |
+| Starts WowUp with `--disable-gpu`. With GPU drawing its window stays white under Wine. | `start.sh` | Electron under Wine | The window draws without the flag. |
+| Stores a window size for WowUp. On a first start it opens at its minimum size, and its edges cannot be dragged under Wine. | `wowup-window.py` | WowUp, Wine | WowUp opens at its default size and can be resized. |
+| Turns off Proton's Xalia helper (`PROTON_USE_XALIA=0`). | `start.sh` | GE-Proton | Battle.net behaves the same with it on. |
+
+## For the build only
+
+| Workaround | Where | Problem in |
+| --- | --- | --- |
+| Builds in Docker's image format. Podman's own format drops the health check. | `scripts/build.sh` | Podman |
+
+## Keeping this page right
+
+- A new workaround gets a row in the same change, with the test that shows it is still needed.
+- When a report is filed, move the row to the first table with the link.
+- When the base image, Selkies or GE-Proton is updated, go through the first table and check the reports. Retest any that were closed.

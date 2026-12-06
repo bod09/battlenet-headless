@@ -21,6 +21,7 @@ There is no test suite. A change is tested by building the image, running it and
 
 - **Test the real thing.** CI only proves that the image builds. A change to start-up, the GPU scripts, login or input has to be run before it is called done. Say what was run and what was not; [docs/findings.md](docs/findings.md) keeps that record, including what is still untested.
 - **Docs move with the code.** A new or changed setting goes into `compose.yaml`, [docs/settings.md](docs/settings.md) and the guide it belongs to, in the same change. Commands and outputs shown in the docs are real ones, not written from memory.
+- **Workarounds are tracked.** A fix for a problem in Selkies, Wine, the base image or any other part gets a row in [docs/workarounds.md](docs/workarounds.md) in the same change: what it does, where it is, the upstream report if there is one, and the test that shows it is still needed.
 - **Fail closed.** A wrong login setting locks the container (see `lock()` in `root/custom-cont-init.d/20-auth.sh`); it never falls back to an open stream. Keep it that way.
 - **Nothing of Blizzard's and nothing of Nvidia's in the image.** Battle.net installs itself at first start into `/config`. Nvidia's libraries come from the host. The launcher and the game clients are never modified.
 - **No secrets in the repository or the log.** `.env` and `data/` are ignored by git. Do not print `PASSWORD` or the OIDC secret.
