@@ -1,0 +1,3 @@
+#!/bin/sh
+# A short pause before a restart, for when the provider cannot be reached yet.
+sleep 5

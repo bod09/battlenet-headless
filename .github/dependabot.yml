@@ -1,0 +1,22 @@
+# Keeps the pinned parts current through pull requests.
+# GE-Proton and oauth2-proxy are release downloads, which Dependabot cannot
+# follow: .github/workflows/updates.yml covers those.
+version: 2
+updates:
+  # The base image (Selkies on Debian), pinned by digest in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+
+  # The actions the workflows use.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7

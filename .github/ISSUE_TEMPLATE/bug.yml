@@ -1,0 +1,73 @@
+name: Something does not work
+description: The container, the stream, Battle.net or a game misbehaves.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Troubleshooting](https://github.com/bod09/battlenet-headless/blob/main/docs/troubleshooting.md) covers the common cases. Remove passwords, OIDC secrets and your own addresses from anything pasted here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: From a running container to the problem, one step per line. Say whether it happens every time.
+      placeholder: |
+        1. Open the stream in Chrome
+        2. Start World of Warcraft from Battle.net
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Screenshot or recording
+      description: Drag a picture or a short video in here whenever the problem can be seen. Hide your BattleTag and character names if you want them private.
+  - type: input
+    id: version
+    attributes:
+      label: Image
+      description: The tag in use, and for `latest` the date it was pulled.
+      placeholder: "1.0.0, or latest pulled on 2027-01-15"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host
+      description: Distribution, kernel (`uname -r`), and Docker or Podman.
+      placeholder: "Debian 13, kernel 6.12.48, Docker 28"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+      description: The model, and for Nvidia the driver version. With several GPUs, the output of `lspci | grep -Ei 'vga|display'`.
+    validations:
+      required: true
+  - type: textarea
+    id: compose
+    attributes:
+      label: compose.yaml
+      description: Without the password and the OIDC secret.
+      render: yaml
+  - type: textarea
+    id: notices
+    attributes:
+      label: The image's notices
+      description: "Output of: `docker logs battlenet 2>&1 | grep -F '****'`"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: stream
+    attributes:
+      label: Encoder lines
+      description: "For picture or performance problems, with a browser connected: `docker logs battlenet 2>&1 | grep -E 'Encoder|Zero-copy|Renderer'`"
+      render: text

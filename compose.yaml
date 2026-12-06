@@ -1,0 +1,44 @@
+# Battle.net in a browser, at https://SERVER:3001
+services:
+  battlenet:
+    image: ghcr.io/bod09/battlenet-headless:latest
+    container_name: battlenet
+    hostname: battlenet  # the computer name inside, kept the same across updates
+    restart: unless-stopped
+    shm_size: 2gb
+    ulimits:
+      nofile:
+        soft: 524288
+        hard: 524288
+    devices:
+      - /dev/dri:/dev/dri
+      #- /dev/nvidia-modeset:/dev/nvidia-modeset  # Nvidia
+    #deploy:  # Nvidia, with the Nvidia Container Toolkit on the host
+    #  resources:
+    #    reservations:
+    #      devices:
+    #        - driver: nvidia
+    #          count: all
+    #          capabilities: [compute, video, graphics, utility]
+    ports:
+      - "3001:3001"
+    volumes:
+      - /path/to/config:/config  # Battle.net, its login and logs
+      - /path/to/games:/games    # the games, drive D: in Battle.net
+    environment:
+      PUID: 1000  # owner of the two folders
+      PGID: 1000
+      TZ: Etc/UTC
+      AUTH: basic  # basic, oidc or none
+      CUSTOM_USER: bnet
+      PASSWORD: ""  # required with basic
+      #OIDC_ISSUER: https://id.example.com
+      #OIDC_CLIENT_ID: ""
+      #OIDC_CLIENT_SECRET: ""
+      #OIDC_ALLOWED_GROUPS: ""  # comma separated
+      #OIDC_ALLOWED_EMAILS: ""  # comma separated
+      #OIDC_SESSION_HOURS: 24
+      #OIDC_REDIRECT_URL: https://games.example.com/oauth2/callback  # behind a reverse proxy
+      #RESOLUTION: 1920x1080  # stream and game resolution
+      #GPU_PCI: "03:00.0"  # with several GPUs, the one to use: its address from lspci | grep -Ei 'vga|display'
+      #WOWUP: "true"  # addon manager for World of Warcraft

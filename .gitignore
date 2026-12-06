@@ -1,0 +1,5 @@
+# Test data and output, and anything large, stay out of git
+/data/
+/test-output/
+*.log
+.env

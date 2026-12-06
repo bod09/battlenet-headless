@@ -1,0 +1,26 @@
+name: Idea or request
+description: A setting, a game, a GPU or a way of running it that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: The goal, not the solution. "Play with a gamepad from a phone" says more than "add option X".
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens today?
+      description: What you tried and where it stops. A screenshot helps if there is something to see.
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Optional. A setting name, a link to a project that does it, or anything else you have in mind.
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Host, GPU and browser, if they matter for this.

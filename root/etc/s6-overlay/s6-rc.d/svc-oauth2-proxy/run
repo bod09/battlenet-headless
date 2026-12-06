@@ -1,0 +1,32 @@
+#!/usr/bin/with-contenv bash
+# The sign-in proxy for AUTH=oidc (see /custom-cont-init.d/20-auth.sh). In the
+# other modes there is nothing to run.
+DIR=/run/oauth2-proxy
+if [ ! -f "$DIR/oauth2-proxy.cfg" ]; then
+    exec sleep infinity
+fi
+
+# The proxy serves HTTPS with the session's own certificate. A copy, because
+# the proxy runs as its own user and cannot read the original key.
+for i in $(seq 1 60); do
+    [ -s /config/ssl/cert.pem ] && [ -s /config/ssl/cert.key ] && break
+    sleep 1
+done
+install -m 0600 -o oauth2proxy -g oauth2proxy /config/ssl/cert.pem "$DIR/cert.pem" || exit 1
+install -m 0600 -o oauth2proxy -g oauth2proxy /config/ssl/cert.key "$DIR/cert.key" || exit 1
+
+# Wait for the streaming server, then make sure it really is loopback only
+# before opening the door. If it answers on any other address, the proxy
+# could be bypassed, so it does not start.
+for i in $(seq 1 120); do
+    ss -Hltn | grep -qE '127\.0\.0\.1:3900\s' && break
+    sleep 1
+done
+if ss -Hltn | awk '{print $4}' | grep -E ':(3000|3900|3901)$' | grep -qvE '^(127\.0\.0\.1|\[::1\]):'; then
+    echo "**** auth: ERROR: the streaming server is reachable without the sign-in proxy, not starting ****"
+    ss -Hltn
+    exec sleep infinity
+fi
+
+echo "**** auth: sign-in proxy starting on port 3001 ****"
+exec s6-setuidgid oauth2proxy /usr/local/bin/oauth2-proxy --config="$DIR/oauth2-proxy.cfg"

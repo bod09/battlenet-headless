@@ -1,0 +1,76 @@
+# Looks for newer releases of GE-Proton and oauth2-proxy, the two tools the
+# Dockerfile pins by version, and opens a pull request for each. A release is
+# only proposed once it is a week old, unless it fixes a published security
+# advisory (see scripts/check-updates.py). Nothing is merged automatically.
+name: Check for updates
+
+on:
+  schedule:
+    - cron: "43 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open a pull request for each update
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/check-updates.py > updates.jsonl
+          if [ ! -s updates.jsonl ]; then
+            echo "Everything pinned is current."
+            exit 0
+          fi
+          while read -r line; do
+            name=$(jq -r .name <<< "$line"); new=$(jq -r .new <<< "$line"); current=$(jq -r .current <<< "$line")
+            security=$(jq -r .security <<< "$line"); url=$(jq -r .url <<< "$line"); age=$(jq -r .age_days <<< "$line")
+            branch="update/$name"
+            title="Update $name from $current to $new"
+            [ "$security" = "true" ] && title="$title (security fix)"
+
+            # One branch and one pull request per tool, moved along as newer
+            # releases come of age.
+            if [ "$(git ls-remote --heads origin "$branch" | wc -l)" = 1 ] \
+              && git fetch -q origin "$branch" \
+              && git show "origin/$branch:Dockerfile" | grep -q "=$new\$"; then
+              echo "$name: $new is already proposed"
+              continue
+            fi
+            git checkout -q -B "$branch" origin/main
+            python3 scripts/check-updates.py --apply "$name" > /dev/null
+            git commit -q -am "$title"
+            git push -q --force origin "$branch"
+
+            {
+              echo "$name $new was released $age days ago: $url"
+              echo
+              if [ "$security" = "true" ]; then
+                echo "The pinned version is missing a published security fix, so the usual one week wait was skipped."
+                echo
+              fi
+              echo "The image build runs on this branch as a check. It proves the image still builds, not that the game still runs: try the built image before merging, GE-Proton updates above all."
+              echo
+              echo "Release notes (start):"
+              echo
+              jq -r .notes <<< "$line" | sed 's/@/@ /g'
+            } > body.md
+            if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+              gh pr edit "$branch" --title "$title" --body-file body.md
+            else
+              gh pr create --head "$branch" --base main --title "$title" --body-file body.md
+            fi
+            # A pull request opened by a workflow does not start other
+            # workflows by itself, so the build check is started here.
+            gh workflow run build.yml --ref "$branch"
+            git checkout -q main
+          done < updates.jsonl

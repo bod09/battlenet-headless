@@ -1,0 +1,95 @@
+# Builds the image. On main it also pushes it to this repository's package
+# registry (ghcr.io) as "latest". A version tag (v1.2.3) pushes it as "1.2.3"
+# and makes a release. Everywhere else, pull requests and update branches
+# included, it only proves that the image still builds.
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    # A version tag always builds: the paths below are not applied to tags.
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    paths:
+      - Dockerfile
+      - root/**
+      - tools/**
+      - .github/workflows/build.yml
+  pull_request:
+    paths:
+      - Dockerfile
+      - root/**
+      - tools/**
+      - .github/workflows/build.yml
+  # Mondays: a rebuild from scratch, so the image picks up Debian's security
+  # updates for the packages it installs (Mesa, the Wine libraries).
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  statuses: write
+
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH: ${{ (github.ref == 'refs/heads/main' || github.ref_type == 'tag') && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Choose the image tags
+        id: tags
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "list=$image:${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+              echo "list=$image:latest,$image:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: env.PUBLISH == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ env.PUBLISH == 'true' }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          tags: ${{ steps.tags.outputs.list }}
+          cache-from: type=gha
+          cache-to: ${{ env.PUBLISH == 'true' && 'type=gha,mode=max' || '' }}
+      # A build started by hand on an update branch (updates.yml does that) is
+      # not listed among the pull request's checks by itself, so report it.
+      - name: Report the result on the pull request
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -f state="${{ job.status == 'success' && 'success' || 'failure' }}" \
+            -f context="Image builds" \
+            -f description="Build of this branch: ${{ job.status }}" \
+            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # A version tag also gets a release page, with the changes since the last one.
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --notes "Image: \`ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME#v}\`"
