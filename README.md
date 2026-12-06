@@ -14,11 +14,19 @@ Tested with World of Warcraft at 1080p and 60 fps on an Intel Arc B580.
 
 ![Battle.net in the container, with the account and friends panel blurred](docs/images/launcher.jpg)
 
+## Requirements
+
+- A Linux server with Docker and Docker Compose.
+- An Intel, AMD or Nvidia GPU with its driver working on the server. Nvidia also needs the Nvidia Container Toolkit ([GPU](docs/gpu.md)).
+- A browser on the computer you play from. Chromium based browsers are the tested ones, and the only ones with copy and paste.
+
 ## Quick start
 
 1. In [compose.yaml](compose.yaml), set the two folders and the password.
 2. `docker compose up -d`
 3. Open `https://SERVER:3001`, accept the self-signed certificate, and log in to Battle.net.
+
+`latest` is the newest build. To stay on one version, name a [release](https://github.com/bod09/battlenet-headless/releases) in the `image` line.
 
 ## Guides
 
@@ -35,7 +43,23 @@ Tested with World of Warcraft at 1080p and 60 fps on an Intel Arc B580.
 
 [Selkies](https://github.com/selkies-project/selkies) streams a desktop to the browser, on linuxserver's [baseimage-selkies](https://github.com/linuxserver/docker-baseimage-selkies). [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) runs Battle.net and the games in that desktop. Battle.net and the games run unmodified, the way they do for people who play on a Linux desktop through Wine or Proton.
 
-[Development](docs/development.md) describes every part, the files in this repository and how updates are handled. [Findings](docs/findings.md) records what was learned on the way and how each thing was tested. [Workarounds](docs/workarounds.md) lists the fixes carried for other projects' problems and their upstream reports.
+| | |
+| --- | --- |
+| [Development](docs/development.md) | Every part, the files in this repository, how updates and releases are handled. |
+| [Findings](docs/findings.md) | What was learned on the way, and how each thing was tested. |
+| [Workarounds](docs/workarounds.md) | The fixes carried for problems in other projects, with their upstream reports. |
+| [AGENTS.md](AGENTS.md) | The short version for coding agents. |
+
+## Known limits
+
+- Battle.net sometimes asks for its password again after a game is closed. Blizzard's servers decide that, and there is no fix yet ([Troubleshooting](docs/troubleshooting.md#battlenet-asks-for-the-password-again)).
+- Gamepads are untested.
+- On Nvidia, Battle.net and Vulkan are tested, a game is not yet.
+- One session at one fixed size (`RESOLUTION`), which is also the game's resolution.
+
+## Contributing
+
+Bugs and ideas go to [Issues](https://github.com/bod09/battlenet-headless/issues), which has a form for each. Security problems go through the private form in [SECURITY.md](SECURITY.md). A pull request says what was run, and shows the fix where there is something to see.
 
 ## Not affiliated with Blizzard
 
