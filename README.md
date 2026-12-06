@@ -5,7 +5,7 @@ Battle.net and its games in a Docker container with a GPU, played from a web bro
 - Battle.net installs itself on the first start. The login and the games live in two folders on the server and survive updates.
 - The game is drawn and the stream is encoded on the same GPU: Intel, AMD or Nvidia.
 - Login to the stream by password or by single sign-on (OIDC).
-- Optional WowUp addon manager for World of Warcraft, kept up to date.
+- Optional [WowUp](https://github.com/WowUp/WowUp.CF) addon manager for World of Warcraft, kept up to date.
 - No Blizzard files in the image, and the launcher and game clients are unmodified.
 
 Tested with World of Warcraft at 1080p and 60 fps on an Intel Arc B580.
