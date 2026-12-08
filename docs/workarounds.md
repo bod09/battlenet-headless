@@ -10,10 +10,17 @@ When a report is closed, retest without the workaround and remove it if the prob
 
 | Workaround | Where | Problem in | Report |
 | --- | --- | --- | --- |
-| Drops the page's cursor-drawing requests during the image's own mouse captures, which otherwise restart the video encoder and corrupt a few frames at the end of each camera drag. | `bnet-input.js` | Selkies | [selkies#695](https://github.com/selkies-project/selkies/issues/695) |
-| Watches the Wayland clipboard and takes over the X11 clipboard with each new text, so Wine stops pasting old text after a Windows program has copied something itself. | `clipboard-to-wine.sh` | Selkies | [selkies#696](https://github.com/selkies-project/selkies/issues/696) |
 | Makes the page's hidden text field read-only on computers with a mouse, so the local desktop's text helpers do not swallow held keys (A, S and D with KDE's Plasma Keyboard). | `bnet-input.js` | Selkies | [selkies#697](https://github.com/selkies-project/selkies/issues/697) |
 | Hands the foreground from Wine's taskbar to the top program window, so World of Warcraft logs in without being clicked first. | `tools/bnet-session.c` | Wine | [WineHQ 60941](https://bugs.winehq.org/show_bug.cgi?id=60941) |
+
+## Fixed upstream, not yet in the image
+
+Both fixes are in Selkies' development builds only. The image's base carries Selkies 2.3.0, which has neither. Remove each workaround when the base image carries a Selkies release newer than 2.3.0, after repeating the test in the last column on that image.
+
+| Workaround | Where | Report and fix | Checked on development build `d9ec049` (2026-12-08), workaround off |
+| --- | --- | --- | --- |
+| Drops the page's cursor-drawing requests during the image's own mouse captures, which otherwise restart the video encoder and corrupt a few frames at the end of each camera drag. | `bnet-input.js` (the part that drops `SET_NATIVE_CURSOR_RENDERING` and `p,` messages) | [selkies#695](https://github.com/selkies-project/selkies/issues/695), fixed by [`3a507c1`](https://github.com/selkies-project/selkies/commit/3a507c1efef2d6036d0106a873406c516d24bcf0) | Two pointer lock and unlock cycles through the stock page: 4 cursor requests received, 0 encoder restarts (the log says "Cursor rendering changed live"). The same on 2.3.0: 4 restarts. The picture itself was not watched, the test client has no screen. |
+| Watches the Wayland clipboard and takes over the X11 clipboard with each new text, so Wine stops pasting old text after a Windows program has copied something itself. | `clipboard-to-wine.sh`, started by `start.sh` | [selkies#696](https://github.com/selkies-project/selkies/issues/696), fixed by [`56bba4e`](https://github.com/selkies-project/selkies/commit/56bba4e3b4752495d6141dac55e259675292ed40) | Wine Notepad owning the clipboard, then five rounds of new local text and Ctrl+V through the stock page: all five pastes current, and the X11 clipboard owner changed at each one. The same on 2.3.0: the first text five times. |
 
 ## Not reported
 
@@ -45,4 +52,5 @@ No report exists for these. Some are worth one; the last column says what would 
 
 - A new workaround gets a row in the same change, with the test that shows it is still needed.
 - When a report is filed, move the row to the first table with the link.
-- When the base image, Selkies or GE-Proton is updated, go through the first table and check the reports. Retest any that were closed.
+- When a report is closed, find the fix, test a build that has it with the workaround off, and move the row to the second table with the result.
+- When the base image, Selkies or GE-Proton is updated, go through the first two tables. Remove what the update makes unnecessary, after repeating its test.
