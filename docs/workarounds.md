@@ -11,6 +11,7 @@ When a report is closed, retest without the workaround and remove it if the prob
 | Workaround | Where | Problem in | Report |
 | --- | --- | --- | --- |
 | Makes the page's hidden text field read-only on computers with a mouse, so the local desktop's text helpers do not swallow held keys (A, S and D with KDE's Plasma Keyboard). | `bnet-input.js` | Selkies | [selkies#697](https://github.com/selkies-project/selkies/issues/697) |
+| Keeps held keys down when a mouse capture ends. The page releases every key at that moment, so walking stopped after each camera drag. | `bnet-input.js` | Selkies | [selkies#705](https://github.com/selkies-project/selkies/pull/705), a pull request with the fix |
 | Hands the foreground from Wine's taskbar to the top program window, so World of Warcraft logs in without being clicked first. | `tools/bnet-session.c` | Wine | [WineHQ 60941](https://bugs.winehq.org/show_bug.cgi?id=60941) |
 
 ## Fixed upstream, not yet in the image
@@ -29,7 +30,6 @@ No report exists for these. Some are worth one; the last column says what would 
 | Workaround | Where | Problem in | Can go when |
 | --- | --- | --- | --- |
 | Sends the local clipboard while the stream's tab is in front, not only when the browser window regains focus. | `bnet-clipboard.js` | Selkies | A copy made in another tab of the same window arrives without it, and five pastes in a row are current. |
-| Keeps held keys down when a mouse capture ends. The page releases every key at that moment, so walking stopped after each camera drag. | `bnet-input.js` | Selkies | W held through a camera drag stays down without it. |
 | Sends every scroll as whole wheel steps. The page guesses wheel or touchpad and a wheel taken for a touchpad reaches the game as a fraction of a step. | `bnet-input.js` | Selkies | The wheel works every time in game without it. |
 | Captures the mouse by itself while a button is held and the game has hidden its cursor. The page's gaming mode does the same but only by hand. | `bnet-input.js` | Selkies (missing feature) | The page offers this itself. |
 | Runs everything in one Wine virtual desktop the size of the stream. The window manager maximises every window, which breaks Battle.net's fixed-size windows, and `SELKIES_WM_MAXIMIZE=false` had no effect. | `start.sh` | Selkies | Battle.net's windows keep their size without the virtual desktop. This also fixes the stream size, so removing it is a larger change. |
