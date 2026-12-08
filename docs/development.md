@@ -27,7 +27,7 @@ What each part is and what it is for, from the browser inwards.
 | Selkies' Wayland compositor and Xwayland | The screen inside the container: a headless display with no monitor attached, 1920x1080 unless `RESOLUTION` says otherwise. Wine's windows run on Xwayland. |
 | [linuxserver baseimage-selkies](https://github.com/linuxserver/docker-baseimage-selkies) (Debian trixie) | The base image: packages all of the above with an init system, the `abc` user and the `/config` volume layout. |
 | Mesa | The GPU drivers in the container, for Intel and AMD: Vulkan for the game and VA-API for the video encoder. They talk to the host's kernel driver through `/dev/dri`. Nvidia's equivalents come from the host (see [gpu.md](gpu.md)). |
-| [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) 11-14 | Runs the Windows programs. It is Wine plus DXVK (DirectX 11 to Vulkan) and vkd3d-proton (DirectX 12 to Vulkan). Run directly, without the Steam runtime sandbox. |
+| [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) 11-17 | Runs the Windows programs. It is Wine plus DXVK (DirectX 11 to Vulkan) and vkd3d-proton (DirectX 12 to Vulkan). Run directly, without the Steam runtime sandbox. |
 | Wine virtual desktop | One fixed-size window that holds every Battle.net and game window, so the streaming layer has a single window to show. |
 | Battle.net and the games | Blizzard's own launcher and game clients, unmodified. Installed at first start into `/config`, never part of the image. |
 | [WowUp CF](https://github.com/WowUp/WowUp.CF) (optional) | Addon manager. The Windows build, in the same Wine prefix as Battle.net, so it reads Battle.net's own list of installed games. Downloaded at first start into `/config`, not part of the image. |
