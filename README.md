@@ -36,6 +36,7 @@ Tested with World of Warcraft at 1080p and 60 fps on an Intel Arc B580.
 | [GPU](docs/gpu.md) | Intel and AMD, choosing between several GPUs, Nvidia. |
 | [Login](docs/login.md) | Password, OIDC, and running behind a reverse proxy. |
 | [Games and addons](docs/games.md) | Installing, bringing a game you already have, addons, WowUp. |
+| [Notifications](docs/notifications.md) | A message when Battle.net needs signing in, or a game was updated or closed. |
 | [Settings](docs/settings.md) | Every setting, and running your own programs in the container. |
 | [Troubleshooting](docs/troubleshooting.md) | What the log says and what to do about it. |
 

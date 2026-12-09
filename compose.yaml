@@ -42,3 +42,5 @@ services:
       #RESOLUTION: 1920x1080  # stream and game resolution
       #GPU_PCI: "03:00.0"  # with several GPUs, the one to use: its address from lspci | grep -Ei 'vga|display'
       #WOWUP: "true"  # addon manager for World of Warcraft
+      #NOTIFY_URLS: "pover://USER_KEY@APP_TOKEN"  # notifications, any Apprise address
+      #NOTIFY_EVENTS: signin,update,game  # which ones, default all

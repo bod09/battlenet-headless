@@ -1,0 +1,3 @@
+#!/bin/sh
+# A short pause before a restart.
+sleep 10

@@ -18,6 +18,9 @@ Everything under `environment` in `compose.yaml`. Changing one needs `docker com
 | `RESOLUTION` | `1920x1080` | Size of the stream and of the desktop inside, so also the resolution of a fullscreen game. From 640x480 to 7680x4320. The browser scales the picture to its window. |
 | `GPU_PCI` | the first GPU | Which GPU to use, by PCI address. See [gpu.md](gpu.md). |
 | `WOWUP` | `false` | `"true"` adds the WowUp addon manager. See [games.md](games.md). |
+| `NOTIFY_URLS` | none | Where notifications go: one or more [Apprise](https://github.com/caronc/apprise/wiki) addresses, comma separated. Empty means none are sent. See [notifications.md](notifications.md). |
+| `NOTIFY_URLS_FILE` | none | A file holding the addresses, for a Docker secret. |
+| `NOTIFY_EVENTS` | everything | What is reported: any of `signin`, `update`, `game`, comma separated. |
 
 A value that cannot be used for `AUTH`, the login settings or `RESOLUTION` locks the container: nothing is served and the log says what is wrong.
 

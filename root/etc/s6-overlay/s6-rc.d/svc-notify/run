@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bash
+# Sends notifications (see /custom-cont-init.d/30-notify.sh and
+# /opt/bnet/notify.py). Without addresses there is nothing to run.
+if [ ! -s /run/bnet-notify/urls ]; then
+    exec sleep infinity
+fi
+exec python3 -u /opt/bnet/notify.py

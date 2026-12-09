@@ -32,6 +32,7 @@ What each part is and what it is for, from the browser inwards.
 | Battle.net and the games | Blizzard's own launcher and game clients, unmodified. Installed at first start into `/config`, never part of the image. |
 | [WowUp CF](https://github.com/WowUp/WowUp.CF) (optional) | Addon manager. The Windows build, in the same Wine prefix as Battle.net, so it reads Battle.net's own list of installed games. Downloaded at first start into `/config`, not part of the image. |
 | [oauth2-proxy](https://github.com/oauth2-proxy/oauth2-proxy) 7.15 (only with `AUTH=oidc`) | The OIDC login. Answers on the published port, sends visitors to the identity provider, and passes only signed-in users on to Selkies. |
+| [Apprise](https://github.com/caronc/apprise) (only with `NOTIFY_URLS`) | Sends the notifications, to whichever service the address names. Debian's package. |
 | `root/opt/bnet/start.sh` | The glue: creates the Wine prefix, installs Battle.net, starts it, and starts it again if it exits. |
 | Docker Compose | Runs the container on the server with the GPU device, the two storage folders and a restart policy. |
 | GitHub Actions and ghcr.io | Build the image from this repository and host it, so the server only pulls. |
@@ -59,6 +60,7 @@ Not in the image: WowUp CF (GPL-3.0) is downloaded at first start, Nvidia's libr
 - `root/custom-cont-init.d/10-resolution.sh`: the `RESOLUTION` setting.
 - `root/custom-cont-init.d/10-nvidia.sh`: checks that the Nvidia Container Toolkit did its part and repairs one path.
 - `root/opt/bnet/healthcheck.sh`: the health check.
+- `root/custom-cont-init.d/30-notify.sh`, `root/etc/s6-overlay/s6-rc.d/svc-notify`, `root/opt/bnet/notify.py`: notifications. The first stores the `NOTIFY_URLS` addresses where only root reads them, the service follows Battle.net's log, and the events `start.sh` leaves for it, and sends through Apprise.
 - `tools/bnet-session.c`: the one Windows program the image adds, built in a stage of the Dockerfile. Keeps the Wine desktop open and gives new windows the keyboard (see [findings.md](findings.md)).
 - `root/opt/bnet/clipboard-to-wine.sh`: passes text arriving from the browser on to Wine.
 - `root/usr/share/selkies/web/bnet-clipboard.js`, `bnet-input.js`: two small scripts added to the Selkies page: clipboard sync, and game input (mouse capture, held keys, scroll wheel).
@@ -83,7 +85,7 @@ Nothing in the image floats: every outside part is pinned, and GitHub proposes e
 | GE-Proton | version in the `Dockerfile`, checksum checked | `updates.yml`, weekly | 7 days |
 | oauth2-proxy | version in the `Dockerfile`, checksum checked | `updates.yml`, weekly | 7 days, none for a published security fix |
 | Actions used by the workflows | version tag | Dependabot, weekly | 7 days |
-| Debian packages (Mesa, Wine's libraries) | Debian stable | rebuilt from scratch every Monday | Debian's own |
+| Debian packages (Mesa, Wine's libraries, Apprise) | Debian stable | rebuilt from scratch every Monday | Debian's own |
 | Battle.net, the games | not ours | update themselves | |
 | WowUp | not in the image | the container, at start and every six hours | none |
 

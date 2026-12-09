@@ -103,6 +103,14 @@ RUN cd /tmp && \
     rm -rf /var/lib/apt/lists/* && \
     oauth2-proxy --version
 
+# Apprise sends the notifications (NOTIFY_URLS, see root/opt/bnet/notify.py).
+# Debian's package, so it is updated with the base image.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends apprise && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* && \
+    python3 -c 'import apprise; print("apprise", apprise.__version__)'
+
 COPY root/ /
 COPY --from=tools /bnet-session.exe /opt/bnet/bnet-session.exe
 

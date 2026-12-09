@@ -96,6 +96,21 @@ It needs a Chromium based browser with clipboard access allowed for the page. Te
 
 Some on-screen keyboards and input methods on the local computer offer accented letters when a key is held. The image turns text entry off in the stream's page on computers with a mouse to avoid this. If you need an input method to type into the stream, run `localStorage.setItem('bnet-text-input', '1')` in the browser console on the stream's page.
 
+## No notification arrives
+
+Send a test message and read what it says:
+
+```bash
+docker exec battlenet /opt/bnet/notify.py --test
+```
+
+- `no addresses, nothing to do`: `NOTIFY_URLS` is empty, or the container was not recreated after it was set.
+- `an address in NOTIFY_URLS was not understood`: the address is not in a form Apprise knows. Its wiki has the form for [every service](https://github.com/caronc/apprise/wiki#notification-services).
+- `ERROR: could not send`: the address was understood and the service refused it or could not be reached. Check the token, and that the container can reach the internet.
+- `sent: Test notification` and nothing on the phone: the service accepted it, so look there (the wrong user key, a muted device).
+
+The lines starting with `**** notify:` in `docker logs battlenet` say what was set up at start and list every message sent since. See [notifications.md](notifications.md).
+
 ## More
 
 [findings.md](findings.md) has the detail behind each of these, and how it was tested.

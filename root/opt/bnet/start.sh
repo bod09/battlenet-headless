@@ -40,6 +40,17 @@ ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 # shellcheck disable=SC1091
 [ -f "$DATA/bnet.env" ] && . "$DATA/bnet.env"
 
+# Leaves an event for the notification service (see notify.py). The folder is
+# only there when notifications are set up. Written under a dot name first,
+# which the service skips, so it never reads half a file.
+notify() {
+    local dir=/run/bnet-notify/events name
+    [ -d "$dir" ] || return 0
+    name="$(date +%s%N).$$"
+    python3 -c 'import json, sys; print(json.dumps(dict(zip(("event", "title", "body"), sys.argv[1:4]))))' \
+        "$1" "$2" "$3" > "$dir/.$name" 2>/dev/null && mv "$dir/.$name" "$dir/$name.json"
+}
+
 proton() { python3 "$PROTON_DIR/proton" "$@"; }
 wineserver() { "$PROTON_DIR/files/bin/wineserver" "$@"; }
 
@@ -146,9 +157,24 @@ wine_programs() {
 # restarts itself when it updates. Battle.net gets three minutes to show up
 # after it was started.
 GAME_RAN=0
+GAME_NAME=""
+# A name for a running program: the folder it was started from, leaving out
+# Blizzard's version folders (_retail_ and the like). "World of Warcraft" for
+# D:\World of Warcraft\_retail_\Wow.exe. A program with no folder of its own
+# goes by its file name.
+program_name() {
+    local path="${1//\\//}" file dir
+    path="${path%%.[eE][xX][eE]*}"
+    file="${path##*/}"
+    dir="${path%/*}"
+    while [[ "${dir##*/}" == _* ]]; do dir="${dir%/*}"; done
+    dir="${dir##*/}"
+    if [[ -z "$dir" || "$dir" == ?: ]]; then echo "$file"; else echo "$dir"; fi
+}
 watch_session() {
-    local seen=0 gone=0 waited=0 procs
+    local seen=0 gone=0 waited=0 procs other
     GAME_RAN=0
+    GAME_NAME=""
     while sleep 5; do
         session_running || return 0
         procs=$(wine_programs)
@@ -161,9 +187,11 @@ watch_session() {
             [ "$waited" -ge 180 ] && return 0
             continue
         fi
-        if grep -viE 'Battle\.net|Agent|Blizzard.*(Error|Crash)|Crash.?Handler' <<< "$procs" | grep -q .; then
+        other=$(grep -viE 'Battle\.net|Agent|Blizzard.*(Error|Crash)|Crash.?Handler' <<< "$procs" | head -1)
+        if [ -n "$other" ]; then
             gone=0
             GAME_RAN=1
+            GAME_NAME=$(program_name "$other")
             continue
         fi
         gone=$((gone + 5))
@@ -331,6 +359,7 @@ while true; do
         log "the desktop closed after ${ran}s"
     elif [ "$GAME_RAN" = 1 ]; then
         log "the game was closed, bringing Battle.net back"
+        notify game "${GAME_NAME:-The game} was closed" "${GAME_NAME:-The game} is no longer running. Battle.net is starting again."
     else
         log "Battle.net was closed after ${ran}s"
     fi
