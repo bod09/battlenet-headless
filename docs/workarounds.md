@@ -10,7 +10,7 @@ When a report is closed, retest without the workaround and remove it if the prob
 
 | Workaround | Where | Problem in | Report |
 | --- | --- | --- | --- |
-| Makes the page's hidden text field read-only on computers with a mouse, so the local desktop's text helpers do not swallow held keys (A, S and D with KDE's Plasma Keyboard). | `bnet-input.js` | Selkies | [selkies#697](https://github.com/selkies-project/selkies/issues/697) |
+| Makes the page's hidden text field read-only on computers with a mouse, so the local desktop's text helpers do not swallow held keys (A, S and D with KDE's Plasma Keyboard). | `bnet-input.js` | Selkies | [selkies#697](https://github.com/selkies-project/selkies/issues/697). Our pull request [selkies#724](https://github.com/selkies-project/selkies/pull/724) adds a `keyboard_keys_only` setting that does the same; once it is in the base image, set it and drop this part. |
 | Hands the foreground from Wine's taskbar to the top program window, so World of Warcraft logs in without being clicked first. | `tools/bnet-session.c` | Wine | [WineHQ 60941](https://bugs.winehq.org/show_bug.cgi?id=60941) |
 
 ## Fixed upstream, not yet in the image
