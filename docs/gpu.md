@@ -12,6 +12,14 @@ One GPU does both jobs: it renders the game (Vulkan) and encodes the stream. Whe
 
 Nothing to set up. The kernel on the host has the driver and the image has the other half (Mesa). `/dev/dri` in `compose.yaml` passes the GPU in.
 
+On Intel's newest GPUs (Lunar Lake, Arc Battlemage such as the B580) the start log has this line:
+
+```
+**** Intel GPU: this Mesa compresses the stream's own frame buffers (fixed in Mesa 25.2.4). Render compression is off for the streaming server. ****
+```
+
+That is the image working around a driver bug that would turn the stream into stripes whenever a second window is on screen ([workarounds.md](workarounds.md)). Nothing to do. Games are not slowed by it.
+
 Pass the whole folder, as the file does. A single node passed in under another name (host `renderD129` as `renderD128`) loses hardware encoding.
 
 ## More than one GPU: `GPU_PCI`

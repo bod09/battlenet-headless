@@ -96,6 +96,10 @@ It needs a Chromium based browser with clipboard access allowed for the page. Te
 
 Some on-screen keyboards and input methods on the local computer offer accented letters when a key is held. The image turns text entry off in the stream's page on computers with a mouse to avoid this. If you need an input method to type into the stream, run `localStorage.setItem('bnet-text-input', '1')` in the browser console on the stream's page.
 
+## The stream turns into vertical stripes
+
+On an Intel GPU, when a second window opens over the game or a window is translucent, and it clears when that window closes: a bug in Mesa on Intel's newest GPUs, which the image works around at start ([GPU](gpu.md)). Look for a line starting with `**** Intel GPU:` in the log. A warning there means the workaround did not take. No such line on an affected GPU means the check could not run, and `INTEL_DEBUG=noccs` under `environment` in `compose.yaml` does the same by hand, for the games as well.
+
 ## No notification arrives
 
 Send a test message and read what it says:

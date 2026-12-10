@@ -57,6 +57,7 @@ Not in the image: WowUp CF (GPL-3.0) is downloaded at first start, Nvidia's libr
 - `root/opt/bnet/start.sh`: creates the prefix, installs Battle.net on first start, then keeps it running. Also installs and updates WowUp.
 - `root/custom-cont-init.d/20-auth.sh`, `root/etc/s6-overlay/s6-rc.d/svc-oauth2-proxy`: the `AUTH` modes and the sign-in proxy.
 - `root/custom-cont-init.d/10-select-gpu.sh`: the `GPU_PCI` setting, for hosts with more than one GPU.
+- `root/custom-cont-init.d/15-intel-compression.sh`, `root/opt/bnet/gpu-buffer-check.py`: finds a Mesa bug on newer Intel GPUs by measuring it and switches render compression off for the streaming server (see [workarounds.md](workarounds.md)).
 - `root/custom-cont-init.d/10-resolution.sh`: the `RESOLUTION` setting.
 - `root/custom-cont-init.d/10-nvidia.sh`: checks that the Nvidia Container Toolkit did its part and repairs one path.
 - `root/opt/bnet/healthcheck.sh`: the health check.

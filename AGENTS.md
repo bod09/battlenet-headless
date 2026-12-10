@@ -37,7 +37,7 @@ There is no test suite. A change is tested by building the image, running it and
 | What happens at container start | `root/custom-cont-init.d/` (run in name order) |
 | Starting Battle.net, the prefix, WowUp | `root/opt/bnet/start.sh` |
 | Login modes | `root/custom-cont-init.d/20-auth.sh`, `root/etc/s6-overlay/s6-rc.d/svc-oauth2-proxy/` |
-| GPU choice, Nvidia | `root/custom-cont-init.d/10-select-gpu.sh`, `10-nvidia.sh` |
+| GPU choice, Nvidia, the Intel compression workaround | `root/custom-cont-init.d/10-select-gpu.sh`, `10-nvidia.sh`, `15-intel-compression.sh` |
 | Mouse, keyboard and clipboard in the browser | `root/usr/share/selkies/web/` |
 | Notifications | `root/opt/bnet/notify.py`, `root/custom-cont-init.d/30-notify.sh` |
 | The Windows helper | `tools/bnet-session.c` |

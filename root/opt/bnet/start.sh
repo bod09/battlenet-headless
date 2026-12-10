@@ -32,6 +32,15 @@ export STAGING_SHARED_MEMORY=1
 # screen with an overlay window that shows up as a white sheet here.
 export PROTON_USE_XALIA=0
 
+# 15-intel-compression.sh switches Mesa's render compression off for the
+# streaming server on some Intel GPUs. Battle.net and the games do not need
+# that and are faster without it, so it ends here.
+if [ -n "${BNET_NOCCS_ADDED:-}" ]; then
+    INTEL_DEBUG=$(printf '%s' "${INTEL_DEBUG:-}" | tr ',' '\n' | grep -vx noccs | paste -sd, -)
+    [ -n "$INTEL_DEBUG" ] && export INTEL_DEBUG || unset INTEL_DEBUG
+    unset BNET_NOCCS_ADDED
+fi
+
 # Containers often start with a soft open-files limit of 1024. Wine's esync and
 # Battle.net need far more, so raise the soft limit to the hard limit.
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
