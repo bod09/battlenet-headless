@@ -1,0 +1,48 @@
+# Looks upstream for signs that a workaround in docs/workarounds.md is no
+# longer needed (see scripts/check-workarounds.py) and opens an issue for each.
+# It removes nothing: a workaround goes only after its test has been repeated
+# on a real GPU with it off.
+name: Check workarounds
+
+on:
+  schedule:
+    - cron: "13 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open an issue for each workaround that may go
+        run: |
+          set -euo pipefail
+          # A check that could not run fails the job after the rest is handled.
+          status=0
+          python3 scripts/check-workarounds.py > signs.jsonl || status=$?
+          while read -r line; do
+            id=$(jq -r .id <<< "$line")
+            title="Workaround may no longer be needed: $(jq -r .title <<< "$line")"
+            # One issue per workaround, ever: a closed one is an answer too.
+            if [ -n "$(gh issue list --state all --limit 200 --search "in:title \"$title\"" --json title | jq -r --arg t "$title" '.[] | select(.title == $t) | .title')" ]; then
+              echo "$id: already has an issue"
+              continue
+            fi
+            {
+              jq -r .sign <<< "$line"
+              echo
+              echo "Where: $(jq -r .where <<< "$line")"
+              echo
+              echo "Next: $(jq -r .next <<< "$line")"
+              echo
+              echo "Opened by the Check workarounds workflow. Nothing was changed."
+            } > body.md
+            gh issue create --title "$title" --body-file body.md
+          done < signs.jsonl
+          exit "$status"

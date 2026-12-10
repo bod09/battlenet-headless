@@ -74,6 +74,7 @@ Not in the image: WowUp CF (GPL-3.0) is downloaded at first start, Nvidia's libr
 - `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `SECURITY.md`: the forms for issues and pull requests, and where to report a security problem.
 - `AGENTS.md`: the short version of this page for coding agents.
 - `.github/workflows/updates.yml`, `scripts/check-updates.py`, `.github/dependabot.yml`: propose updates as pull requests.
+- `.github/workflows/workarounds.yml`, `scripts/check-workarounds.py`: look upstream every week for a fix that makes a workaround unnecessary, and open an issue to retest it ([workarounds.md](workarounds.md)).
 - `scripts/build.sh`, `scripts/run-local.sh`: build and run on the desktop with Podman.
 
 ## Staying up to date
