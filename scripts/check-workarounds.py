@@ -47,7 +47,7 @@ WORKAROUNDS = [
      "title": "Hidden text field made read-only",
      "where": "bnet-input.js",
      "check": ("base_selkies_has", "ea67bc00258f009b22ea42566f8b6f2f4612879f"),
-     "next": "Set keyboard_keys_only in the image, repeat the row's test in docs/workarounds.md with this part off, then remove the part and its row."},
+     "next": "Make SELKIES_KEYBOARD_KEYS_ONLY=true the image's default, repeat the row's test in docs/workarounds.md with this part off, then remove the part and its row."},
     {"id": "wine-taskbar-foreground",
      "title": "Foreground handed from Wine's taskbar to the program window",
      "where": "tools/bnet-session.c",
