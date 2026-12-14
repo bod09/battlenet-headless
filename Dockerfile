@@ -19,7 +19,7 @@ RUN x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -Werror -mwindows \
 # That is what lets the container run with default Docker security settings.
 # Pinned by digest, so a new base image (Selkies, Debian) arrives as a pull
 # request from Dependabot and not silently with the next build.
-FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie@sha256:a6358fc735908de98a673a832c80b359958cc54594d33b6f8d60adc6da71c8d7
+FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie@sha256:eb20152fcf002a3dcbe1af86277b42af9c03d6fad31d03666dac63ec793b4103
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG GE_PROTON_VERSION=GE-Proton11-17
