@@ -19,7 +19,7 @@ RUN x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -Werror -mwindows \
 # That is what lets the container run with default Docker security settings.
 # Pinned by digest, so a new base image (Selkies, Debian) arrives as a pull
 # request from Dependabot and not silently with the next build.
-FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie@sha256:a6358fc735908de98a673a832c80b359958cc54594d33b6f8d60adc6da71c8d7
+FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie@sha256:8a46d5b8a7df3424f93f7a9296722d7ba02eb1e79e01a8b3a54fb05c829d2180
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG GE_PROTON_VERSION=GE-Proton11-17
@@ -29,11 +29,17 @@ ARG GE_PROTON_VERSION=GE-Proton11-17
 # size (the browser scales it), which is also the resolution games run at, and
 # the window manager adds no title bar because Wine's virtual desktop fills it.
 # The size here is the default; RESOLUTION changes it (see 10-resolution.sh).
+#
+# Keys only: the page's text field over the stream is read-only, so a text
+# helper of the local desktop (KDE's accents on a held key, for one) cannot
+# swallow held keys. A default, not locked: the "Keys only" switch in the
+# page's settings turns it off for a browser that types through an input method.
 ENV TITLE="Battle.net" \
     PIXELFLUX_WAYLAND=true \
     SELKIES_MANUAL_WIDTH=1920 \
     SELKIES_MANUAL_HEIGHT=1080 \
-    SELKIES_WM_DECORATIONS=false
+    SELKIES_WM_DECORATIONS=false \
+    SELKIES_KEYBOARD_KEYS_ONLY=true
 
 # Libraries Proton's Wine needs when it runs outside the Steam runtime, the Mesa
 # Vulkan and VA-API drivers for Intel and AMD, and small tools used for checks

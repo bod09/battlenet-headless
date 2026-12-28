@@ -21,7 +21,7 @@ What each part is and what it is for, from the browser inwards.
 | Part | What it does here |
 | --- | --- |
 | Your browser | Shows the stream and sends mouse, keyboard and gamepad input back. Video is decoded with the browser's WebCodecs API, which only works over HTTPS (or on localhost). |
-| [Selkies](https://github.com/selkies-project/selkies) 2.3 | The piece that makes it work in a browser. It serves the web page on ports 3000 (HTTP) and 3001 (HTTPS), carries video, sound and input over a WebSocket, and handles the web login, clipboard and virtual gamepads. |
+| [Selkies](https://github.com/selkies-project/selkies) 2.3.1 | The piece that makes it work in a browser. It serves the web page on ports 3000 (HTTP) and 3001 (HTTPS), carries video, sound and input over a WebSocket, and handles the web login, clipboard and virtual gamepads. |
 | pixelflux (part of Selkies) | Captures the screen and encodes it as H.264 on the GPU (VA-API on Intel and AMD, NVENC on Nvidia), on the same GPU that renders the game. |
 | pcmflux (part of Selkies) | Captures the sound from PulseAudio and encodes it as Opus. |
 | Selkies' Wayland compositor and Xwayland | The screen inside the container: a headless display with no monitor attached, 1920x1080 unless `RESOLUTION` says otherwise. Wine's windows run on Xwayland. |
@@ -64,7 +64,7 @@ Not in the image: WowUp CF (GPL-3.0) is downloaded at first start, Nvidia's libr
 - `root/custom-cont-init.d/30-notify.sh`, `root/etc/s6-overlay/s6-rc.d/svc-notify`, `root/opt/bnet/notify.py`: notifications. The first stores the `NOTIFY_URLS` addresses where only root reads them, the service follows Battle.net's log, and the events `start.sh` leaves for it, and sends through Apprise.
 - `tools/bnet-session.c`: the one Windows program the image adds, built in a stage of the Dockerfile. Keeps the Wine desktop open and gives new windows the keyboard (see [findings.md](findings.md)).
 - `root/opt/bnet/clipboard-to-wine.sh`: passes text arriving from the browser on to Wine.
-- `root/usr/share/selkies/web/bnet-clipboard.js`, `bnet-input.js`: two small scripts added to the Selkies page: clipboard sync, and game input (mouse capture, held keys, scroll wheel).
+- `root/usr/share/selkies/web/bnet-clipboard.js`, `bnet-input.js`: two small scripts added to the Selkies page: clipboard sync, and game input (mouse capture, scroll wheel).
 - `root/custom-cont-init.d/10-games.sh`, `root/opt/bnet/install-path.py`: make the games folder writable and make drive `D:` Battle.net's default install location.
 - `root/opt/bnet/mklnk.py`: writes a Windows shortcut file, for the WowUp Start menu entry.
 - `root/opt/bnet/wowup-window.py`: stores a window size for WowUp in its preferences.

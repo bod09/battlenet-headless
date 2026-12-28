@@ -94,7 +94,7 @@ It needs a Chromium based browser with clipboard access allowed for the page. Te
 
 ## Held keys do nothing, or type accented letters
 
-Some on-screen keyboards and input methods on the local computer offer accented letters when a key is held. The image turns text entry off in the stream's page on computers with a mouse to avoid this. If you need an input method to type into the stream, run `localStorage.setItem('bnet-text-input', '1')` in the browser console on the stream's page.
+Some on-screen keyboards and input methods on the local computer offer accented letters when a key is held, and the key then never reaches the game. The image turns on Selkies' "Keys only" setting to avoid this: the stream takes the keyboard as keys, not as text. If you need an input method to type into the stream, open the stream's side menu, then Screen Settings, and switch "Keys only" off.
 
 ## The stream turns into vertical stripes
 
