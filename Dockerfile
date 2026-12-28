@@ -1,6 +1,6 @@
 # Build stage: the one Windows program this image adds, bnet-session.exe (see
 # tools/bnet-session.c). Only the finished program is copied into the image.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tools
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS tools
 RUN apt-get update && \
     apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 && \
     rm -rf /var/lib/apt/lists/*
